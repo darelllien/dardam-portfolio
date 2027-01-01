@@ -25,10 +25,14 @@ import {
   ChevronRight,
   Eye,
   FileDown,
+  Wrench,
+  Layers,
+  Database,
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons';
 import ChibiDevCharacter from '@/components/character/ChibiDevCharacter';
 import ProjectModal from '@/components/ui/ProjectModal';
+import ContactFormCard from '@/components/ui/ContactFormCard';
 import type { Profile, Experience, Project, Skill, Achievement } from '@/types/portfolio';
 
 interface PortfolioClientViewProps {
@@ -78,6 +82,36 @@ export default function PortfolioClientView({
       return 'bg-emerald-100 text-emerald-900 border-emerald-200';
     }
     return 'bg-slate-100 text-slate-800 border-slate-200';
+  };
+
+  const getSkillCategoryMeta = (category: string) => {
+    const lower = (category || '').toLowerCase();
+    if (lower.includes('frontend') || lower.includes('mobile')) {
+      return {
+        icon: Code2,
+        badgeBg: 'bg-sky-100 text-sky-700',
+        pillHover: 'hover:border-sky-300 hover:bg-sky-50/90 hover:text-sky-800',
+      };
+    }
+    if (lower.includes('backend') || lower.includes('database')) {
+      return {
+        icon: Database,
+        badgeBg: 'bg-indigo-100 text-indigo-700',
+        pillHover: 'hover:border-indigo-300 hover:bg-indigo-50/90 hover:text-indigo-800',
+      };
+    }
+    if (lower.includes('hardware') || lower.includes('tool')) {
+      return {
+        icon: Cpu,
+        badgeBg: 'bg-amber-100 text-amber-800',
+        pillHover: 'hover:border-amber-300 hover:bg-amber-50/90 hover:text-amber-900',
+      };
+    }
+    return {
+      icon: Sparkles,
+      badgeBg: 'bg-emerald-100 text-emerald-700',
+      pillHover: 'hover:border-emerald-300 hover:bg-emerald-50/90 hover:text-emerald-800',
+    };
   };
 
   return (
@@ -134,7 +168,7 @@ export default function PortfolioClientView({
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50/90 px-3.5 py-1 text-xs font-bold text-sky-800">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              <span>Open for Software Engineering & Frontend Opportunities</span>
+              <span>Open for Software Engineering &amp; Frontend Opportunities</span>
             </div>
 
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
@@ -165,7 +199,7 @@ export default function PortfolioClientView({
                   {experiences.length}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500">
-                  Work & Internships
+                  Work &amp; Internships
                 </div>
               </div>
               <div className="rounded-2xl border border-white/80 bg-white/75 p-3.5 text-center shadow-sm">
@@ -235,7 +269,7 @@ export default function PortfolioClientView({
             <div className="flex items-center gap-2.5 text-sky-700">
               <GraduationCap className="h-6 w-6" />
               <h2 className="text-2xl font-extrabold text-slate-900">
-                Education & Core Focus
+                Education &amp; Core Focus
               </h2>
             </div>
 
@@ -265,7 +299,7 @@ export default function PortfolioClientView({
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-slate-700">
                   Combining hands-on precision electronics assembly and electrical system
-                  testing at PT Indonesia Epson Industry with modern web & mobile
+                  testing at PT Indonesia Epson Industry with modern web &amp; mobile
                   architecture (React, Next.js, Astro, Flutter).
                 </p>
               </div>
@@ -276,7 +310,7 @@ export default function PortfolioClientView({
         {/* 3. WORK EXPERIENCES SECTION */}
         <section id="experience" className="scroll-mt-24">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 rounded-2xl border border-white/60 bg-white/75 px-5 py-3.5 shadow-md backdrop-blur-md w-fit">
+            <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-white/60 bg-white/75 px-5 py-3.5 shadow-md backdrop-blur-md">
               <Briefcase className="h-5 w-5 text-amber-600" />
               <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
                 Work Experiences
@@ -284,7 +318,7 @@ export default function PortfolioClientView({
             </div>
 
             <span className="rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-slate-700 backdrop-blur-md">
-              Click any role to view full responsibilities & gallery
+              Click any role to view full responsibilities &amp; gallery
             </span>
           </div>
 
@@ -308,7 +342,7 @@ export default function PortfolioClientView({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.45, delay: idx * 0.05 }}
-                    className="relative group"
+                    className="group relative"
                   >
                     <span
                       className={
@@ -409,7 +443,7 @@ export default function PortfolioClientView({
         {/* 4. SOFTWARE DEVELOPMENT PROJECTS SECTION */}
         <section id="projects" className="scroll-mt-24">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-2.5 rounded-2xl border border-white/60 bg-white/75 px-5 py-3.5 shadow-md backdrop-blur-md w-fit">
+            <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-white/60 bg-white/75 px-5 py-3.5 shadow-md backdrop-blur-md">
               <FolderGit2 className="h-5 w-5 text-sky-600" />
               <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
                 Software Projects
@@ -503,105 +537,161 @@ export default function PortfolioClientView({
         </section>
 
         {/* 5. SKILLS & CERTIFICATIONS SECTION */}
-        <section id="skills" className="scroll-mt-24 grid gap-6 lg:grid-cols-12">
-          {/* Technical & Soft Skills */}
-          <div className="rounded-3xl border border-white/65 bg-white/80 p-7 shadow-xl backdrop-blur-xl lg:col-span-7">
-            <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-              Technical & Soft Skills
-            </h2>
-            <div className="mt-5 space-y-5">
-              {skillCategories.map((cat) => (
-                <div key={cat}>
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    {cat}
-                  </h3>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {skills
-                      .filter((s) => s.category === cat)
-                      .map((skill) => (
-                        <span
-                          key={skill.id}
-                          className="rounded-xl border border-white bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-sm"
-                        >
-                          {skill.name}
-                        </span>
-                      ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Achievements & Certifications (Dengan Preview Foto Sertifikat) */}
-          <div className="rounded-3xl border border-white/65 bg-white/80 p-7 shadow-xl backdrop-blur-xl lg:col-span-5">
-            <div className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-500" />
-              <h2 className="text-xl font-extrabold text-slate-900">
-                Achievements & Certifications
+        <section id="skills" className="scroll-mt-24">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex w-fit items-center gap-2.5 rounded-2xl border border-white/60 bg-white/75 px-5 py-3.5 shadow-md backdrop-blur-md">
+              <Wrench className="h-5 w-5 text-sky-600" />
+              <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                Skills &amp; Certifications
               </h2>
             </div>
 
-            <div className="mt-5 space-y-3.5">
-              {achievements.map((item) => {
-                const hasCertPhoto = Boolean(item.certificate_image);
-                return (
-                  <div
-                    key={item.id}
-                    role={hasCertPhoto ? 'button' : undefined}
-                    tabIndex={hasCertPhoto ? 0 : undefined}
-                    onClick={() => {
-                      if (hasCertPhoto) setSelectedAchievement(item);
-                    }}
-                    onKeyDown={(e) => {
-                      if (hasCertPhoto && (e.key === 'Enter' || e.key === ' ')) {
-                        e.preventDefault();
-                        setSelectedAchievement(item);
-                      }
-                    }}
-                    className={
-                      'group rounded-2xl border border-white/80 bg-white/80 p-4 shadow-sm transition ' +
-                      (hasCertPhoto
-                        ? 'cursor-pointer hover:-translate-y-0.5 hover:border-amber-300 hover:bg-white hover:shadow-md'
-                        : '')
-                    }
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                        {item.type}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {hasCertPhoto && (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 group-hover:bg-sky-600 group-hover:text-white">
-                            <Eye className="h-3 w-3" /> View Certificate
+            <span className="rounded-full border border-white/70 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-slate-700 backdrop-blur-md">
+              Core tech stack &amp; verified credentials
+            </span>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Technical & Soft Skills */}
+            <div className="rounded-3xl border border-white/65 bg-white/80 p-7 shadow-xl backdrop-blur-xl lg:col-span-7">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Layers className="h-5 w-5 text-sky-600" />
+                  <h3 className="text-xl font-extrabold text-slate-900">
+                    Technical &amp; Soft Skills
+                  </h3>
+                </div>
+                <span className="rounded-full bg-slate-100/90 px-3 py-1 text-[11px] font-bold text-slate-600">
+                  {skills.length} Competencies
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-3.5">
+                {skillCategories.map((cat) => {
+                  const categorySkills = skills.filter((s) => s.category === cat);
+                  const meta = getSkillCategoryMeta(cat);
+                  const CategoryIcon = meta.icon;
+
+                  return (
+                    <div
+                      key={cat}
+                      className="rounded-2xl border border-white/85 bg-white/75 p-4 shadow-sm transition hover:bg-white/95"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={
+                              'flex h-7 w-7 items-center justify-center rounded-lg ' +
+                              meta.badgeBg
+                            }
+                          >
+                            <CategoryIcon className="h-3.5 w-3.5" />
                           </span>
-                        )}
-                        <span className="text-xs font-bold text-slate-500">
-                          {item.year}
+                          <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+                            {cat}
+                          </h4>
+                        </div>
+
+                        <span className="text-[11px] font-semibold text-slate-400">
+                          {categorySkills.length} items
                         </span>
                       </div>
-                    </div>
 
-                    <div className="mt-2.5 flex items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-sky-700">
-                          {item.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs font-medium text-slate-600">
-                          {item.issuer}
-                        </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {categorySkills.map((skill) => (
+                          <span
+                            key={skill.id}
+                            className={
+                              'rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition duration-200 hover:-translate-y-0.5 ' +
+                              meta.pillHover
+                            }
+                          >
+                            {skill.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Achievements & Certifications */}
+            <div className="rounded-3xl border border-white/65 bg-white/80 p-7 shadow-xl backdrop-blur-xl lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Award className="h-5 w-5 text-amber-500" />
+                  <h3 className="text-xl font-extrabold text-slate-900">
+                    Achievements &amp; Certifications
+                  </h3>
+                </div>
+                <span className="rounded-full bg-amber-100/80 px-3 py-1 text-[11px] font-bold text-amber-900">
+                  {achievements.length} Records
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-3.5">
+                {achievements.map((item) => {
+                  const hasCertPhoto = Boolean(item.certificate_image);
+                  return (
+                    <div
+                      key={item.id}
+                      role={hasCertPhoto ? 'button' : undefined}
+                      tabIndex={hasCertPhoto ? 0 : undefined}
+                      onClick={() => {
+                        if (hasCertPhoto) setSelectedAchievement(item);
+                      }}
+                      onKeyDown={(e) => {
+                        if (hasCertPhoto && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          setSelectedAchievement(item);
+                        }
+                      }}
+                      className={
+                        'group rounded-2xl border border-white/80 bg-white/80 p-4 shadow-sm transition ' +
+                        (hasCertPhoto
+                          ? 'cursor-pointer hover:-translate-y-0.5 hover:border-amber-300 hover:bg-white hover:shadow-md'
+                          : '')
+                      }
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                          {item.type}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {hasCertPhoto && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 group-hover:bg-sky-600 group-hover:text-white">
+                              <Eye className="h-3 w-3" /> View Certificate
+                            </span>
+                          )}
+                          <span className="text-xs font-bold text-slate-500">
+                            {item.year}
+                          </span>
+                        </div>
                       </div>
 
-                      {item.certificate_image && (
-                        <img
-                          src={item.certificate_image}
-                          alt={item.title}
-                          className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover shadow-sm transition group-hover:scale-105"
-                        />
-                      )}
+                      <div className="mt-2.5 flex items-center justify-between gap-3">
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 group-hover:text-sky-700">
+                            {item.title}
+                          </h4>
+                          <p className="mt-0.5 text-xs font-medium text-slate-600">
+                            {item.issuer}
+                          </p>
+                        </div>
+
+                        {item.certificate_image && (
+                          <img
+                            src={item.certificate_image}
+                            alt={item.title}
+                            className="h-12 w-16 shrink-0 rounded-lg border border-slate-200 object-cover shadow-sm transition group-hover:scale-105"
+                          />
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
@@ -614,7 +704,7 @@ export default function PortfolioClientView({
                 Let&apos;s Connect
               </span>
               <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
-                Ready to build impactful software & hardware solutions together.
+                Ready to build impactful software &amp; hardware solutions together.
               </h2>
               <p className="mt-2 text-sm text-slate-300">
                 Feel free to reach out for software engineering roles, frontend
@@ -665,21 +755,21 @@ export default function PortfolioClientView({
               <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4">
                 <MapPin className="h-5 w-5 text-rose-300" />
                 <div>
-                  <div className="text-[11px] text-slate-300">Location & Phone</div>
+                  <div className="text-[11px] text-slate-300">Location &amp; Phone</div>
                   <div className="text-xs font-bold">
                     {profile?.location || 'Cikarang Pusat, IDN'}
                   </div>
-                  <div className="text-[11px] text-slate-300 flex items-center gap-1 mt-0.5">
+                  <div className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-300">
                     <Phone className="h-3 w-3" />
                     {profile?.phone || '+62 813-1158-2032'}
                   </div>
                 </div>
               </div>
             </div>
+            <ContactFormCard />
 
             <div className="mt-8 border-t border-white/15 pt-5 text-center text-xs text-slate-400">
-              © {new Date().getFullYear()} {profile?.full_name || 'Darell Damiri'}. Built
-              with Next.js, TypeScript, Tailwind CSS, GSAP & Supabase.
+              © {new Date().getFullYear()} {profile?.full_name || 'Darell Damiri'}. Let’s establish a professional partnership.
             </div>
           </div>
         </section>
@@ -827,7 +917,7 @@ export default function PortfolioClientView({
 
                 <div>
                   <h4 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                    Key Responsibilities & Contributions
+                    Key Responsibilities &amp; Contributions
                   </h4>
                   <ul className="space-y-3">
                     {(selectedExperience.highlights || []).map((point, index) => {

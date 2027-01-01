@@ -14,6 +14,8 @@ import {
   User,
   Wrench,
   Award,
+  Inbox,
+  Mail,
   ExternalLink,
   Loader2,
   CheckCircle2,
@@ -23,7 +25,14 @@ import {
   Pencil,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import type { Profile, Experience, Project, Skill, Achievement } from '@/types/portfolio';
+import type {
+  Profile,
+  Experience,
+  Project,
+  Skill,
+  Achievement,
+  ContactMessage,
+} from '@/types/portfolio';
 
 interface AdminDashboardClientProps {
   initialProfile: Profile | null;
@@ -31,9 +40,16 @@ interface AdminDashboardClientProps {
   initialProjects: Project[];
   initialSkills: Skill[];
   initialAchievements: Achievement[];
+  initialMessages: ContactMessage[];
 }
 
-type TabKey = 'profile' | 'experiences' | 'projects' | 'skills' | 'achievements';
+type TabKey =
+  | 'profile'
+  | 'experiences'
+  | 'projects'
+  | 'skills'
+  | 'achievements'
+  | 'inbox';
 
 function buildStorageFilePath(folder: string, fileName: string): string {
   const ext = fileName.split('.').pop() || 'jpg';
@@ -57,6 +73,7 @@ export default function AdminDashboardClient({
   initialProjects,
   initialSkills,
   initialAchievements,
+  initialMessages,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const supabase = createClient();
@@ -90,6 +107,7 @@ export default function AdminDashboardClient({
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [skills, setSkills] = useState<Skill[]>(initialSkills);
   const [achievements, setAchievements] = useState<Achievement[]>(initialAchievements);
+  const [messages, setMessages] = useState<ContactMessage[]>(initialMessages || []);
 
   // State Form Tambah Baru
   const [newExp, setNewExp] = useState({
@@ -158,6 +176,8 @@ export default function AdminDashboardClient({
     year: '',
     type: 'Certification' as 'Achievement' | 'Certification',
   });
+
+  const unreadCount = messages.filter((m) => !m.is_read).length;
 
   const notify = (text: string, type: 'success' | 'error' = 'success') => {
     setToast({ text, type });
@@ -805,8 +825,44 @@ export default function AdminDashboardClient({
     router.refresh();
   };
 
+  // --- INBOX MESSAGES ---
+  const handleMarkMessageRead = async (msgId: string) => {
+    const { error } = await supabase
+      .from('contact_messages')
+      .update({ is_read: true })
+      .eq('id', msgId);
+
+    if (error) {
+      notify('Gagal memperbarui status pesan: ' + error.message, 'error');
+      return;
+    }
+
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msgId ? { ...m, is_read: true } : m))
+    );
+    notify('Pesan ditandai sudah dibaca.');
+    router.refresh();
+  };
+
+  const handleDeleteMessage = async (msgId: string) => {
+    if (!confirm('Hapus pesan ini secara permanen?')) return;
+    const { error } = await supabase
+      .from('contact_messages')
+      .delete()
+      .eq('id', msgId);
+
+    if (error) {
+      notify('Gagal menghapus pesan: ' + error.message, 'error');
+      return;
+    }
+
+    setMessages((prev) => prev.filter((m) => m.id !== msgId));
+    notify('Pesan dihapus dari Inbox.');
+    router.refresh();
+  };
+
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 pb-20">
+    <div className="min-h-screen bg-slate-100 pb-20 text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 px-6 py-4 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div>
@@ -814,7 +870,7 @@ export default function AdminDashboardClient({
               Portfolio Content Manager
             </h1>
             <p className="text-xs text-slate-500">
-              Update CV, pengalaman, proyek, sertifikat & kelola foto langsung
+              Update CV, pengalaman, proyek, sertifikat, inbox &amp; kelola foto langsung
             </p>
           </div>
 
@@ -866,6 +922,7 @@ export default function AdminDashboardClient({
             { key: 'projects', label: 'Projects & Photos', icon: FolderGit2 },
             { key: 'skills', label: 'Skills', icon: Wrench },
             { key: 'achievements', label: 'Certifications', icon: Award },
+            { key: 'inbox', label: 'Inbox', icon: Inbox, badge: unreadCount },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -880,7 +937,20 @@ export default function AdminDashboardClient({
                     : 'text-slate-600 hover:bg-slate-100')
                 }
               >
-                <Icon className="h-4 w-4" /> {tab.label}
+                <Icon className="h-4 w-4" />
+                <span>{tab.label}</span>
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span
+                    className={
+                      'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ' +
+                      (activeTab === tab.key
+                        ? 'bg-white text-sky-700'
+                        : 'bg-rose-500 text-white')
+                    }
+                  >
+                    {tab.badge}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -893,7 +963,7 @@ export default function AdminDashboardClient({
             className="mt-6 max-w-3xl space-y-4 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm"
           >
             <h2 className="text-lg font-extrabold text-slate-900">
-              Edit Profil Utama & Akademik
+              Edit Profil Utama &amp; Akademik
             </h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -1035,7 +1105,7 @@ export default function AdminDashboardClient({
           <div className="mt-6 grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleAddExperience}
-              className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5 h-fit"
+              className="h-fit space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
             >
               <h2 className="text-base font-extrabold text-slate-900">
                 + Tambah Pengalaman Kerja / Magang
@@ -1361,7 +1431,7 @@ export default function AdminDashboardClient({
                           <ul className="mt-2.5 space-y-1 text-xs text-slate-600">
                             {exp.highlights.slice(0, 2).map((h, i) => (
                               <li key={i} className="line-clamp-1">
-                                • {h}
+                                - {h}
                               </li>
                             ))}
                             {exp.highlights.length > 2 && (
@@ -1425,7 +1495,7 @@ export default function AdminDashboardClient({
           <div className="mt-6 grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleAddProject}
-              className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5 h-fit"
+              className="h-fit space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
             >
               <h2 className="text-base font-extrabold text-slate-900">
                 + Tambah Proyek Baru
@@ -1455,7 +1525,7 @@ export default function AdminDashboardClient({
                   <option>Fullstack Web</option>
                   <option>Frontend Web</option>
                   <option>Mobile App</option>
-                  <option>Database & UI/UX</option>
+                  <option>Database &amp; UI/UX</option>
                 </select>
                 <input
                   required
@@ -1646,7 +1716,7 @@ export default function AdminDashboardClient({
                               <option>Fullstack Web</option>
                               <option>Frontend Web</option>
                               <option>Mobile App</option>
-                              <option>Database & UI/UX</option>
+                              <option>Database &amp; UI/UX</option>
                             </select>
                           </div>
                           <div>
@@ -1871,9 +1941,9 @@ export default function AdminDashboardClient({
                 }
                 className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
               >
-                <option>Frontend & Mobile</option>
-                <option>Backend & Database</option>
-                <option>Hardware & Tools</option>
+                <option>Frontend &amp; Mobile</option>
+                <option>Backend &amp; Database</option>
+                <option>Hardware &amp; Tools</option>
                 <option>Soft Skills</option>
               </select>
               <button
@@ -1908,7 +1978,7 @@ export default function AdminDashboardClient({
         {activeTab === 'achievements' && (
           <div className="mt-6 max-w-3xl rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
             <h2 className="text-lg font-extrabold text-slate-900">
-              Kelola Sertifikat & Penghargaan
+              Kelola Sertifikat &amp; Penghargaan
             </h2>
 
             <form onSubmit={handleAddAchievement} className="mt-4 space-y-3">
@@ -1972,7 +2042,7 @@ export default function AdminDashboardClient({
                   className="w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:font-bold file:text-sky-700"
                 />
                 {newAch.certificate_image && (
-                  <div className="mt-2.5 relative inline-block h-20 w-28">
+                  <div className="relative mt-2.5 inline-block h-20 w-28">
                     <img
                       src={newAch.certificate_image}
                       alt="Preview Sertifikat"
@@ -2180,6 +2250,107 @@ export default function AdminDashboardClient({
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* TAB: VISITOR INBOX */}
+        {activeTab === 'inbox' && (
+          <div className="mt-6 max-w-4xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-sm">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Visitor Inbox ({messages.length})
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Pesan langsung dari pengunjung, HR, atau kolaborator lewat form portofolio
+                </p>
+              </div>
+              {unreadCount > 0 && (
+                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-800">
+                  {unreadCount} pesan belum dibaca
+                </span>
+              )}
+            </div>
+
+            {messages.length === 0 ? (
+              <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+                <Mail className="mx-auto h-8 w-8 text-slate-300" />
+                <p className="mt-2 text-sm font-semibold text-slate-600">
+                  Belum ada pesan masuk dari pengunjung portofolio.
+                </p>
+              </div>
+            ) : (
+              messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={
+                    'rounded-2xl border p-5 shadow-sm transition ' +
+                    (msg.is_read
+                      ? 'border-slate-200 bg-white'
+                      : 'border-sky-300 bg-sky-50/60')
+                  }
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                          {msg.subject}
+                        </span>
+                        {!msg.is_read && (
+                          <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                            NEW
+                          </span>
+                        )}
+                        <span className="text-xs text-slate-500">
+                          {new Date(msg.created_at).toLocaleString('id-ID')}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-2 text-sm font-extrabold text-slate-900">
+                        {msg.sender_name}{' '}
+                        <span className="font-medium text-slate-500">
+                          ({msg.sender_email})
+                        </span>
+                      </h3>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <a
+                        href={
+                          'mailto:' +
+                          msg.sender_email +
+                          '?subject=' +
+                          encodeURIComponent('Re: ' + msg.subject)
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-sky-700"
+                      >
+                        <Mail className="h-3.5 w-3.5" /> Reply Email
+                      </a>
+                      {!msg.is_read && (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkMessageRead(msg.id)}
+                          className="rounded-xl border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                        >
+                          Mark Read
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMessage(msg.id)}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Delete
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 whitespace-pre-line rounded-xl border border-slate-100 bg-white/90 p-3.5 text-sm leading-relaxed text-slate-700">
+                    {msg.message}
+                  </p>
+                </div>
+              ))
+            )}
           </div>
         )}
       </main>

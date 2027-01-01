@@ -18,6 +18,11 @@ export default async function AdminPage() {
   const { profile, experiences, projects, skills, achievements } =
     await getPortfolioData();
 
+  const { data: messages } = await supabase
+  .from('contact_messages')
+  .select('*')
+  .order('created_at', { ascending: false });
+
   return (
     <AdminDashboardClient
       initialProfile={profile}
@@ -25,6 +30,7 @@ export default async function AdminPage() {
       initialProjects={projects}
       initialSkills={skills}
       initialAchievements={achievements}
+      initialMessages={messages || []}
     />
   );
 }

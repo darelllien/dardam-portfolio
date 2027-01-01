@@ -65,3 +65,13 @@ export interface Achievement {
   certificate_url?: string;
   certificate_image?: string | null;
 }
+
+export interface ContactMessage {
+  id: string;
+  sender_name: string;
+  sender_email: string;
+  subject: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
