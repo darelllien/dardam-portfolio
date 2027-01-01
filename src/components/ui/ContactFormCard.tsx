@@ -73,7 +73,7 @@ export default function ContactFormCard() {
     <div className="mt-7 rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
-          <Sparkles className="h-3.5 w-3.5" /> Quick Message &amp; Templates
+          <Sparkles className="h-3.5 w-3.5" /> Quick Message
         </span>
 
         <div className="flex flex-wrap gap-1.5">
